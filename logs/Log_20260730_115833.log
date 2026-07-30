@@ -1,0 +1,8 @@
+﻿DateTime|Level|StepName|Message
+2026-07-30 11:58:37|INFO|SetupInit|Starting history cleanup log files
+2026-07-30 11:58:38|INFO|SetupInit|Removed 0 log files older than 30 days
+2026-07-30 11:58:40|INFO|SetupInit|Starting history cleanup screenshot files
+2026-07-30 11:58:41|INFO|SetupInit|Removed 0 screenshot files older than 30 days
+2026-07-30 11:58:42|INFO|SetupInit|Setup completed successfully
+2026-07-30 11:58:43|INFO|Main|Execution started
+2026-07-30 11:58:44|INFO|Main|Execution started

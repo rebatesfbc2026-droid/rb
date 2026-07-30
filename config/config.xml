@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<Config>
+
+    <!--
+    ════════════════════════════════════════════════════
+    Bot Anticuamiento NC – Generación de Solicitud
+    Nodos de configuración | PAD | Versión: 1.0.0
+    1. ROOT proviene desde variables de entorno de PAD 
+       - "C:\Bots\Falabella\04. Anticuamiento NC\4.1. Generación de solicitud"
+    ════════════════════════════════════════════════════
+    -->
+    
+    <General>
+        <Environment>UAT</Environment> <!-- DEV | UAT | PROD -->
+        <ProcessName>Anticuamiento NC - Generación de solicitud</ProcessName>
+    </General>
+
+    <Paths>
+        <Input>[ROOT]\inputs</Input>
+        <Output>[ROOT]\outputs</Output>
+        <Log>[ROOT]\logs</Log>
+        <Screenshots>[ROOT]\logs\screenshots</Screenshots>
+        <Temp>[ROOT]\temp</Temp>
+        <Scripts>[ROOT]\src</Scripts>
+    </Paths>
+
+    <Files>
+        <TipoCambio>/Documentos/1.Proyectos_Financieros/1.Finanzas/2.Rebates/02. Maestros/Tipo de Cambio.xlsx</TipoCambio>
+        <PlantillaNCRebates>/Documentos/1.Proyectos_Financieros/1.Finanzas/2.Rebates/01. Configuración/04. Anticuamiento NC/4.1. Generación de solicitud/Plantilla modelo formatoNCRebate.xlsm</PlantillaNCRebates>
+        <BaseCierre>/Documentos/1.Proyectos_Financieros/1.Finanzas/2.Rebates/01. Configuración/04. Anticuamiento NC/4.1. Generación de solicitud/Cierre.xlsx</BaseCierre>
+        <ScriptSource>/Documentos/1.Proyectos_Financieros/1.Finanzas/2.Rebates/01. Configuración/04. Anticuamiento NC/4.1. Generación de solicitud/src.zip</ScriptSource>
+        <AuthorizedUsers>/Documentos/1.Proyectos_Financieros/1.Finanzas/2.Rebates/01. Configuración/04. Anticuamiento NC/4.1. Generación de solicitud/UsuariosAutorizados.xlsx</AuthorizedUsers>
+        <GenerarSolicitudNC>[ROOT]/src/main.bat</GenerarSolicitudNC>
+        <ResultadoPlantillaCSV>[ROOT]/src/resultado_plantilla_nc.csv</ResultadoPlantillaCSV>
+    </Files>
+
+    <Logging>
+        <LevelDefault>INFO</LevelDefault> <!-- INFO | WARNING | ERROR -->
+    </Logging>
+
+    <Email>
+
+        <SupportEmail>soporte@empresa.com</SupportEmail>
+
+
+        <!-- Cuando el proceso finaliza correctamente -->
+        <Success>
+            <Subject>RPA | [FUNCTIONAL_AREA] | [PROCESS] | Proceso completado</Subject>
+            <Body><![CDATA[
+                <div>
+                    <p>Estimados,</p>
+                    <p>Su solicitud ha sido procesada correctamente.</p>
+                    <p>Puede revisar el detalle en el archivo adjunto.</p>
+                    <p>Nota: Este buzón es automático. <b>No responda a este mensaje.</b></p>
+                    <p>Atentamente,</p>
+                    <p>Bot Rebates</p>
+                </div>
+            ]]></Body>
+        </Success>
+
+        <!-- Cuando el correo, adjunto o información enviada tiene observaciones -->
+        <BusinessError>
+            <Subject>RPA | [FUNCTIONAL_AREA] | [PROCESS] | Solicitud observada</Subject>
+            <Body><![CDATA[
+                <div>
+                    <p>Estimados,</p>
+                    <p>No fue posible procesar la solicitud debido a una observación funcional.</p>
+                    <p>Por favor revise el correo enviado, los archivos adjuntos o la información registrada en la plantilla.</p>
+                    <p>Nota: Este buzón es automático. <b>No responda a este mensaje.</b></p>
+                    <p>Atentamente,</p>
+                    <p>Equipo RPA</p>
+                </div>
+            ]]></Body>
+        </BusinessError>
+
+        <!-- Cuando el remitente o copiados no están autorizados -->
+        <Unauthorized>
+            <Subject>RPA | [FUNCTIONAL_AREA] | [PROCESS] | Usuario no autorizado</Subject>
+            <Body><![CDATA[
+                <div>
+                    <p>Estimados,</p>
+                    <p>No fue posible procesar la solicitud porque uno o más destinatarios del correo no se encuentran autorizados para ejecutar el proceso.</p>
+                    <p>Por favor validar los usuarios autorizados antes de reenviar la solicitud.</p>
+                    <p>Nota: Este buzón es automático. <b>No responda a este mensaje.</b></p>
+                    <p>Atentamente,</p>
+                    <p>Equipo RPA</p>
+                </div>
+            ]]></Body>
+        </Unauthorized>
+
+        <!-- Cuando ocurre un error técnico -->
+        <SystemError>
+            <Subject>RPA | [FUNCTIONAL_AREA] | [PROCESS] | Error técnico</Subject>
+            <Body><![CDATA[
+                <div>
+                    <p>Estimados,</p>
+                    <p>Se presentó un error técnico durante la ejecución del proceso.</p>
+                    <p>Favor revisar el log y la evidencia generada.</p>
+                    <p>Atentamente,</p>
+                    <p>Equipo RPA</p>
+                </div>
+            ]]></Body>
+        </SystemError>
+
+    </Email>
+
+
+    <!--
+    ════════════════════════════════════════════════════
+    Bot Anticuamiento NC – Generación de Solicitud
+    Nodos de configuración | Python | Versión: 1.0.0
+    ════════════════════════════════════════════════════
+    -->
+
+
+    <!-- ══ RUTAS DEL PROCESO ════════════════════════════════════════════════════ -->
+    <paths>
+        <base_dir>..</base_dir>
+        <inputs_dir>Inputs</inputs_dir>
+        <outputs_dir>Outputs</outputs_dir>
+        <logs_dir>Logs</logs_dir>
+        <temp_dir>Temp</temp_dir>
+    </paths>
+
+    <!-- ══ PARÁMETROS GENERALES ═══════════════════════════════════════════════ -->
+    <general>
+        <!-- Diferencia máxima permitida (en soles) entre total aplicado y saldo del cierre.
+            Si la diferencia es <= tolerancia_pen_saldo_nc → CONCLUIDO; si es > → OBS-05 → OBSERVADO -->
+        <tolerancia_pen_saldo_nc>10.00</tolerancia_pen_saldo_nc>
+
+        <acuerdos_nro_caracteres>5</acuerdos_nro_caracteres>
+
+        <!-- Moneda base del proceso (no requiere conversión de tipo de cambio) -->
+        <moneda_base>PEN</moneda_base>
+
+        <!-- Patrón glob para localizar el archivo de cierre en Inputs/ -->
+        <cierre_patron>Cierre_*.xlsx</cierre_patron>
+
+        <!-- Nombre del archivo de tipo de cambio en Inputs/ -->
+        <tipo_cambio_archivo>Tipo Cambio.xlsx</tipo_cambio_archivo>
+    </general>
+
+
+    <!-- ══ COLUMNAS DEL ARCHIVO TIPO CAMBIO ══════════════════════════════════ -->
+    <tipo_cambio>
+        <columna_fecha>Fecha Vigente Al</columna_fecha>
+        <columna_moneda>Moneda</columna_moneda>
+        <columna_tc>Tipo Cambio PEN</columna_tc>
+    </tipo_cambio>
+
+
+    <!-- ══ COLUMNAS DEL CIERRE (alias separados por | ) ═══════════════════════
+        Por cada campo lógico se listan todos los posibles encabezados que puede
+        tener esa columna en el Excel, separados por |.  La búsqueda es
+        insensible a mayúsculas, acentos y espacios extra.              -->
+    <cierre_columnas>
+        <columna campo="acuerdo">acuerdo|num acuerdo|numero acuerdo|nro acuerdo|n acuerdo|cod acuerdo|id acuerdo</columna>
+        <columna campo="proveedor">proveedor|proveedor agrupado|proveedor agrup|nombre proveedor|razon social|razón social|nombre proveedor/razon social|proveedor / razon social</columna>
+        <columna campo="moneda">moneda|currency|tipo moneda|cod moneda</columna>
+        <columna campo="linea">linea|línea|linea comercial|línea comercial|linea negocio|linea desc|línea desc</columna>
+        <columna campo="sub_linea">sub linea|sub-linea|sublinea|sub línea|sublínea|sub linea comercial|sub linea desc|sublínea desc|sub linea descripcion</columna>
+        <columna campo="saldo">saldo|saldo disponible|saldo acuerdo|monto saldo|saldo pend|saldo pendiente</columna>
+    </cierre_columnas>
+
+
+    <!-- ══ NAMESPACES XML  (NC UBL 2.1 / SUNAT) ══════════════════════════════ -->
+    <xml_namespaces>
+        <ns prefix="cbc">urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2</ns>
+        <ns prefix="cac">urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2</ns>
+    </xml_namespaces>
+
+
+    <!-- ══ XPATHS DE CAMPOS NC  (múltiples rutas alternativas por campo) ══════
+        Se prueba cada <xpath> en orden; se usa el primer resultado con texto.
+        La primera opción (sin //) obtiene el hijo DIRECTO del root → más
+        específico para SUNAT.  Las opciones con .// son fallback genérico.  -->
+    <xml_xpaths>
+
+        <campo nombre="serie_correlativo">
+        <xpath>cbc:ID</xpath>
+        <xpath>.//cbc:ID</xpath>
+        </campo>
+
+        <campo nombre="fecha_emision">
+        <xpath>cbc:IssueDate</xpath>
+        <xpath>.//cbc:IssueDate</xpath>
+        </campo>
+
+        <campo nombre="moneda">
+        <xpath>cbc:DocumentCurrencyCode</xpath>
+        <xpath>.//cbc:DocumentCurrencyCode</xpath>
+        </campo>
+
+        <campo nombre="ruc">
+        <xpath>.//cac:AccountingSupplierParty//cac:PartyTaxScheme/cbc:CompanyID</xpath>
+        <xpath>.//cac:AccountingSupplierParty/cbc:CustomerAssignedAccountID</xpath>
+        <xpath>.//cac:AccountingSupplierParty//cbc:CompanyID</xpath>
+        <xpath>.//cac:AccountingSupplierParty//cbc:ID</xpath>
+        </campo>
+
+        <campo nombre="proveedor">
+        <xpath>.//cac:AccountingSupplierParty//cac:PartyLegalEntity/cbc:RegistrationName</xpath>
+        <xpath>.//cac:AccountingSupplierParty//cac:PartyName/cbc:Name</xpath>
+        <xpath>.//cac:AccountingSupplierParty//cbc:Name</xpath>
+        </campo>
+
+        <campo nombre="factura_asociada">
+        <xpath>.//cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID</xpath>
+        <xpath>.//cac:BillingReference//cbc:ID</xpath>
+        </campo>
+
+        <campo nombre="fecha_factura_asociada">
+        <xpath>.//cac:BillingReference/cac:InvoiceDocumentReference/cbc:IssueDate</xpath>
+        <xpath>.//cac:BillingReference//cbc:IssueDate</xpath>
+        </campo>
+
+        <campo nombre="importe_total">
+        <xpath>.//cac:LegalMonetaryTotal/cbc:PayableAmount</xpath>
+        <xpath>.//cac:LegalMonetaryTotal/cbc:TaxInclusiveAmount</xpath>
+        <xpath>.//cac:LegalMonetaryTotal/cbc:LineExtensionAmount</xpath>
+        </campo>
+
+    </xml_xpaths>
+
+  
+    <!-- ══ EXTRACCIÓN DE ACUERDOS DEL CORREO ══════════════════════════════════ 
+      - Buscar el bloque después de "Acuerdos:" hasta la primera línea vacía
+      - Extraer acuerdos de 5 dígitos dentro del bloque encontrado  -->
+    <acuerdos>
+        <acuerdos_nro_caracteres>5</acuerdos_nro_caracteres>
+    </acuerdos>
+
+
+    <!-- ══ FALLAS CRÍTICAS Y ESTRUCTURA TEMP ═══════════════════════════════════
+       Esta sección controla cuándo el script debe DETENERSE.
+       - El procesamiento de datos de NC se realiza solo con XML.
+       - Solo se valida que cada XML tenga su PDF contraparte. -->
+    <fallas_criticas>
+        <!-- Si existe al menos un XML sin PDF con el mismo nombre base (stem), detener -->
+        <detener_si_falta_pdf>true</detener_si_falta_pdf>
+
+        <!-- No se requiere extraer ni validar correo de sustento adjunto -->
+        <detener_si_falta_mail_sustento>false</detener_si_falta_mail_sustento>
+
+        <!-- Si un XML está corrupto o no se puede parsear, detener -->
+        <detener_si_xml_corrupto>true</detener_si_xml_corrupto>
+
+        <!-- Si faltan campos requeridos del XML, detener -->
+        <detener_si_xml_incompleto>true</detener_si_xml_incompleto>
+
+        <!-- Si no hay XML adjuntos, detener -->
+        <detener_si_sin_xml>true</detener_si_sin_xml>
+
+        <!-- Campos mínimos que deben existir en cada XML procesable -->
+        <campos_xml_requeridos>serie_correlativo|fecha_emision|moneda|ruc|proveedor|importe_total</campos_xml_requeridos>
+
+        <!-- Nombres de carpetas dentro de Temp -->
+        <carpeta_nc>NC</carpeta_nc>
+        <carpeta_mail_sustento>Mail Sustento</carpeta_mail_sustento>
+    </fallas_criticas>
+
+
+    <!-- ══ NORMALIZACIÓN DE MONEDAS ═══════════════════════════════════════════ -->
+    <moneda_aliases>
+        <alias valor="PEN" codigo="PEN" />
+        <alias valor="S/" codigo="PEN" />
+        <alias valor="S/." codigo="PEN" />
+        <alias valor="SOL" codigo="PEN" />
+        <alias valor="SOLES" codigo="PEN" />
+        <alias valor="NUEVOS SOLES" codigo="PEN" />
+        <alias valor="NUEVO SOL" codigo="PEN" />
+        <alias valor="USD" codigo="USD" />
+        <alias valor="US$" codigo="USD" />
+        <alias valor="DÓLAR" codigo="USD" />
+        <alias valor="DOLLAR" codigo="USD" />
+        <alias valor="DOLARES" codigo="USD" />
+        <alias valor="DÓLARES" codigo="USD" />
+        <alias valor="US DOLLAR" codigo="USD" />
+    </moneda_aliases>
+
+
+    <!-- ══ DEFINICIÓN DE OBSERVACIONES ═══════════════════════════════════════
+        envia_excel="true"  → el correo de notificación debe adjuntar el Excel
+        envia_excel="false" → solo se envía correo con mensaje de error simple
+
+        Regla de estado final:
+            CONCLUIDO  →  no se generó ningún OBS-*
+            OBSERVADO  →  se generó al menos un OBS-*                          -->
+    <observaciones>
+
+        <obs codigo="OBS-01" envia_excel="false">
+        <descripcion>Adjuntos sin datos procesables o estructura no reconocida.</descripcion>
+        </obs>
+
+        <obs codigo="OBS-02" envia_excel="false">
+        <descripcion>Correo no cumple estructura mínima (número de acuerdos).</descripcion>
+        </obs>
+
+        <obs codigo="OBS-03" envia_excel="true">
+        <descripcion>Reporte incluye notas de crédito no utilizadas en su totalidad.</descripcion>
+        </obs>
+
+        <obs codigo="OBS-04" envia_excel="true">
+        <descripcion>Pagos en el reporte comprenden la utilización completa de las notas de crédito, pero el pago incompleto de alguno(s) de los acuerdos.</descripcion>
+        </obs>
+
+        <obs codigo="OBS-05" envia_excel="true">
+        <descripcion>Pagos en el reporte no calzan con saldos reportados en el Excel de pre-cierre o cierre.</descripcion>
+        </obs>
+
+        <obs codigo="OBS-06" envia_excel="false">
+        <descripcion>Acuerdos solicitados no encontrados en el Excel de pre-cierre o cierre.</descripcion>
+        </obs>
+        <obs codigo="OBS-CRIT" envia_excel="false">
+        <descripcion>Validación crítica de adjuntos.</descripcion>
+        </obs>
+    </observaciones>
+
+
+</Config>

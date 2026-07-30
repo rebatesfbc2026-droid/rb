@@ -1,0 +1,12 @@
+# Bot Anticuamiento NC – Generación de Solicitud
+# Dependencias Python requeridas
+
+# Lectura de archivos .msg (correo Outlook)
+extract-msg>=0.48.0
+
+# Parsing XML con soporte XPath completo
+lxml>=5.0.0
+
+# Manipulación de Excel y DataFrames
+pandas>=2.0.0
+openpyxl>=3.1.0
